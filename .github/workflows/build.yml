@@ -11,7 +11,6 @@ jobs:
         run: |
           ls -la
           unzip -q -o ./*.zip
-          ls -la
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -19,7 +18,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      - name: Accept Android licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - name: Build
         run: |
           DIR=$(dirname "$(find . -name package.json -not -path '*/node_modules/*' | head -1)")
