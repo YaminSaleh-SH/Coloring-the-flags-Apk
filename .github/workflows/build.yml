@@ -7,14 +7,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q world-flags-apk-project.zip
+      - name: Unzip project
+        run: |
+          ls -la
+          unzip -q -o ./*.zip
+          ls -la
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with:
+          node-version: 22
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+        with:
+          distribution: temurin
+          java-version: 21
       - uses: android-actions/setup-android@v3
-      - run: cd proj && bash tools/build-apk.sh
+      - name: Build
+        run: |
+          DIR=$(dirname "$(find . -name package.json -not -path '*/node_modules/*' | head -1)")
+          echo "Project dir: $DIR"
+          cd "$DIR"
+          bash tools/build-apk.sh
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp release/WorldFlags.apk "$GITHUB_WORKSPACE/out/"
       - uses: actions/upload-artifact@v4
         with:
           name: WorldFlags-apk
-          path: proj/release/WorldFlags.apk
+          path: out/WorldFlags.apk
